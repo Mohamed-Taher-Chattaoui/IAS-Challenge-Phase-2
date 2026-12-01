@@ -1,0 +1,8 @@
+{
+  "rms_g":     {"warn": 0.060, "alarm": 0.080},
+  "temp_c":    {"warn": 48.0,  "alarm": 58.0},
+  "current_a": {"warn": 2.64,  "alarm": 3.08},
+  "rpm_nominal": 1450.0,
+  "rpm_warn_frac": 0.9,
+  "rpm_alarm_frac": 0.6
+}

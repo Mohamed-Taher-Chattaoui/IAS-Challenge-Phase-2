@@ -1,0 +1,9 @@
+{
+  "time": "2026-11-29T14:03:12",
+  "chain": "chain1",
+  "machine": "7",
+  "state": "ALARM",
+  "diagnosis": "Jam or stall (high current, low speed)",
+  "readings": {"rms_g": 0.0517, "temp_c": 37.98, "current_a": 4.96, "rpm": 787},
+  "anomaly_score": 0.7
+}
