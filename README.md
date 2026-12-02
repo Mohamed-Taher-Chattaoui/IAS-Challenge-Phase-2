@@ -32,21 +32,24 @@ In a production chain, one stopped machine halts everything downstream. In the p
 2. **Detect.** The central monitor evaluates each machine separately with threshold rules plus a persistence rule (3 abnormal readings raise a state, 5 normal readings clear it), and with an Isolation Forest trained on that machine's healthy baseline.
 3. **Alert.** On every change of state the monitor issues the maintenance alert: on screen, in `runs/alerts.jsonl`, on the MQTT topic `smartpredict/alerts/<chain>/<machine>`, and optionally by HTTP POST (`--central-url`) or Telegram.
 
-Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Repository
 
 | Path | Purpose |
 |---|---|
-| `smartpredict_esp32.ino` | Firmware of the edge node (Arduino C++, FreeRTOS tasks) |
 | `monitor.py` | Central monitor: calibration, per-machine detection, logging, maintenance alerts |
 | `iforest.py` | Isolation Forest: training, scoring, offline evaluation |
 | `simulator.py` | Simulated machines that publish like a real node (test without hardware) |
 | `benchmark.py` | Seeded validation on 100 simulated conditions plus a stress test |
 | `benchmark_results.csv` | Per-run results of that benchmark |
-| `test_monitor.py`, `test_iforest.py` | Unit and end-to-end tests (standard library only) |
-| `ARCHITECTURE.md`, `USER_MANUAL.md`, `BENCH_TEST_PROTOCOL.md` | Architecture and data contract, user manual, bench test protocol |
-| `thresholds_chain1_7.example.json`, `alert.example.json` | Example thresholds file and example alert |
+| `smartpredict_esp32/` | Arduino firmware of the edge node (C++, FreeRTOS tasks) |
+| `tests/` | Unit and end-to-end tests (standard-library runner) |
+| `docs/` | Architecture, user manual, bench test protocol |
+| `examples/` | Example thresholds file and example alert |
+| `dist/smartpredict-github.zip` | Packaged snapshot of the project for submission |
+| `requirements.txt` | Python dependencies |
+| `LICENSE` | MIT license |
 
 ## Quick start
 
@@ -84,7 +87,7 @@ With a real machine use `--calibrate 300`, as the manual explains.
 
 ### With hardware
 
-1. **Wire and flash.** Wire the sensors as in [USER_MANUAL.md](USER_MANUAL.md). Open `smartpredict_esp32.ino`, set the Wi-Fi name and password, the broker address, `CHAIN_ID` and `MACHINE_NO`, and upload. Libraries: PubSubClient, OneWire, DallasTemperature.
+1. **Wire and flash.** Wire the sensors as in [docs/USER_MANUAL.md](docs/USER_MANUAL.md). Open `smartpredict_esp32/smartpredict_esp32.ino`, set the Wi-Fi name and password, the broker address, `CHAIN_ID` and `MACHINE_NO`, and upload. Libraries: PubSubClient, OneWire, DallasTemperature.
 2. **Start the broker** on the central computer.
 3. **Calibrate each machine** while it runs healthy at its normal loads:
    `python monitor.py --calibrate 300 --chain chain1 --machine 7`
@@ -99,7 +102,7 @@ Each node publishes to `smartpredict/<chain>/<machine>/data`:
 {"chain":"chain1","machine":7,"t":123456,"rms_g":0.0520,"temp_c":41.30,"current_a":2.40,"rpm":1450}
 ```
 
-A sensor that is not wired is left out of the message. Full description: [ARCHITECTURE.md](ARCHITECTURE.md).
+A sensor that is not wired is left out of the message. Full description: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Validation (simulated)
 
@@ -115,7 +118,7 @@ No false alarm in 50 healthy runs (3.3 h of normal operation). In the 20 stress 
 
 ## Known limits
 
-- **All results are simulated.** They validate the logic and the pipeline, not performance on a real machine. Bench validation is described in [BENCH_TEST_PROTOCOL.md](BENCH_TEST_PROTOCOL.md).
+- **All results are simulated.** They validate the logic and the pipeline, not performance on a real machine. Bench validation is described in [docs/BENCH_TEST_PROTOCOL.md](docs/BENCH_TEST_PROTOCOL.md).
 - Combined mode detects 4 of 6 overload runs; the two misses are the weakest severities, where a 25–30 % current rise is inside the normal load band. A load setpoint from the drive is the next improvement.
 - Subtle drift in several signals at once was detected in 1 of 6 runs.
 - The Isolation Forest is now a real contributor (52 % recall alone; combined 86 % vs 76 % for rules alone), mainly on overload. The cost is the stress-run trade-off above: it can flag an operating point outside the calibrated load range.
@@ -134,9 +137,9 @@ python -m unittest discover -v
 
 ## Documentation
 
-- [User manual](USER_MANUAL.md)
-- [Architecture and data contract](ARCHITECTURE.md)
-- [Bench test protocol](BENCH_TEST_PROTOCOL.md)
+- [User manual](docs/USER_MANUAL.md)
+- [Architecture and data contract](docs/ARCHITECTURE.md)
+- [Bench test protocol](docs/BENCH_TEST_PROTOCOL.md)
 - Technical report and presentation: [add links]
 
 ## Team

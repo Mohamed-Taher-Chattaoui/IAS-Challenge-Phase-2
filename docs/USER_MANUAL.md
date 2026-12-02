@@ -38,7 +38,7 @@ You can start with fewer sensors: enable only the ones you have wired (see step 
 
 ## 4. Configure and flash the node
 
-1. Open `smartpredict_esp32.ino`.
+1. Open `smartpredict_esp32/smartpredict_esp32.ino`.
 2. In the settings block at the top set the Wi-Fi name and password, the broker address (the central computer), `CHAIN_ID` and `MACHINE_NO`. **Every machine needs a different pair.**
 3. Set `ACCEL_TYPE` (1 = MPU6050, 2 = ADXL345), and set `USE_TEMP`, `USE_CURRENT` and `USE_SPEED` to 1 for each sensor that is wired.
 4. Upload, then open the serial monitor at 115200 baud.

@@ -1,6 +1,6 @@
 """Tests for SmartPredict. Run from the repository root:
 
-    python -m unittest discover tests -v
+    python -m unittest discover -v
 
 Only the standard library is needed, except for the Isolation Forest test,
 which is skipped if scikit-learn is not installed.

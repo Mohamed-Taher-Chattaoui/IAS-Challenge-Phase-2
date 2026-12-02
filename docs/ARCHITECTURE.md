@@ -75,7 +75,7 @@ A sensor that is not wired is left out. Receivers must ignore fields they do not
 
 ### Alert message
 
-See [`alert.example.json`](alert.example.json).
+See [`examples/alert.example.json`](../examples/alert.example.json).
 
 | Field | Content |
 |---|---|
@@ -94,7 +94,7 @@ For every message: decode it and drop invalid values, identify the machine, upda
 
 **Per-machine files.** The monitor looks for `thresholds_<chain>_<machine>.json` and `model_<chain>_<machine>.joblib`, then for `thresholds.json` and `model.joblib`, then falls back to placeholder thresholds and rules only, with a warning.
 
-**Thresholds** (`--calibrate`): warning = mean + max(4 σ, margin), alarm = mean + max(8 σ, margin), with margins of 50% and 100% of the mean for vibration, 20% and 40% for current, and 10 and 20 °C for temperature. Speed warns below 90% of the nominal speed and alarms below 60%. See [`thresholds_chain1_7.example.json`](thresholds_chain1_7.example.json).
+**Thresholds** (`--calibrate`): warning = mean + max(4 σ, margin), alarm = mean + max(8 σ, margin), with margins of 50% and 100% of the mean for vibration, 20% and 40% for current, and 10 and 20 °C for temperature. Speed warns below 90% of the nominal speed and alarms below 60%. See [`examples/thresholds_chain1_7.example.json`](../examples/thresholds_chain1_7.example.json).
 
 **Persistence.** A state is raised after N = 3 consecutive abnormal readings and cleared after M = 5 consecutive normal readings. States latch: ALARM stays until M normal readings arrive.
 
