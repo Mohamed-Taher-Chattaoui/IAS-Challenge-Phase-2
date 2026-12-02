@@ -75,7 +75,7 @@ A sensor that is not wired is left out. Receivers must ignore fields they do not
 
 ### Alert message
 
-See [`examples/alert.example.json`](../examples/alert.example.json).
+See [`alert.example.json`](alert.example.json).
 
 | Field | Content |
 |---|---|
@@ -94,7 +94,7 @@ For every message: decode it and drop invalid values, identify the machine, upda
 
 **Per-machine files.** The monitor looks for `thresholds_<chain>_<machine>.json` and `model_<chain>_<machine>.joblib`, then for `thresholds.json` and `model.joblib`, then falls back to placeholder thresholds and rules only, with a warning.
 
-**Thresholds** (`--calibrate`): warning = mean + max(4 σ, margin), alarm = mean + max(8 σ, margin), with margins of 50% and 100% of the mean for vibration, 20% and 40% for current, and 10 and 20 °C for temperature. Speed warns below 90% of the nominal speed and alarms below 60%. See [`examples/thresholds_chain1_7.example.json`](../examples/thresholds_chain1_7.example.json).
+**Thresholds** (`--calibrate`): warning = mean + max(4 σ, margin), alarm = mean + max(8 σ, margin), with margins of 50% and 100% of the mean for vibration, 20% and 40% for current, and 10 and 20 °C for temperature. Speed warns below 90% of the nominal speed and alarms below 60%. See [`thresholds_chain1_7.example.json`](thresholds_chain1_7.example.json).
 
 **Persistence.** A state is raised after N = 3 consecutive abnormal readings and cleared after M = 5 consecutive normal readings. States latch: ALARM stays until M normal readings arrive.
 
@@ -111,7 +111,7 @@ For every message: decode it and drop invalid values, identify the machine, upda
 | High temperature | Overheating (cooling or ventilation problem) |
 | None of the above | Normal |
 
-**Isolation Forest.** Features are the 5-second rolling mean of each signal plus the rolling standard deviation of vibration; 200 trees; thresholds are set above the highest score seen on healthy data (reference + 0.03 for warning, + 0.10 for alarm). The forest goes through the same persistence rule; because its features are already smoothed over 5 seconds, its clearing counter is shortened. When it raises a state it names the signal that deviates most. The overall state is the worse of the rules and the forest.
+**Isolation Forest.** Features are the 5-second rolling mean of each signal, the rolling standard deviation of vibration, and (when the baseline supports it) the rolling mean of a **load-normalised current residual**: current predicted from vibration, speed and temperature, so a normal load change cancels and an overload does not. 200 trees. Thresholds are calibrated from **out-of-fold** healthy scores (5 contiguous folds): warning = 99.5th percentile + 0.5 IQR, alarm = 99.5th percentile + 2 IQR, raised until the persistence rule produces no false episode on the held-out baseline. `--sensitivity conservative|balanced|aggressive` changes those margins. The forest goes through the same persistence rule; because its features are already smoothed over 5 seconds, its clearing counter is shortened. When it raises a state it names the signal that deviates most. The overall state is the worse of the rules and the forest. A sensor that drops out for up to 2 samples is held; a longer gap invalidates the window instead of freezing the detector.
 
 **Logging.** Per machine and run: a CSV of every reading and an events file (`STATE_CHANGE` and `MARK`). All alerts also go to `runs/alerts.jsonl`.
 

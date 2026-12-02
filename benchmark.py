@@ -215,17 +215,24 @@ def run_condition(job):
 
     mon = monitor.Monitor(th, 3, 5, det)
     rules_s, if_s, both_s, diags = [], [], [], []
+    if_scores = []
     for msg in test:
         overall, diag, states, _ = mon.process(msg)
         rules_s.append(max([v for k, v in states.items() if k != "anomaly"] or [0]))
         if_s.append(states.get("anomaly", 0))
         both_s.append(overall)
         diags.append(diag)
+        if mon.last_score is not None:
+            if_scores.append(mon.last_score)
 
     res = {"idx": idx, "kind": kind, "fault": fault[0] if fault else "",
            "severity": round(fault[1], 2) if fault else "", "onset": onset if onset is not None else "",
            "noise": round(cond["noise"], 2), "rms0": round(cond["rms0"], 3), "i0": round(cond["i0"], 2),
-           "pre_onset_s": onset if onset is not None else RUN_LEN}
+           "pre_onset_s": onset if onset is not None else RUN_LEN,
+           "if_warn": det.warn, "if_alarm": det.alarm,
+           "if_max": round(max(if_scores), 4) if if_scores else "",
+           "if_p99": round(sorted(if_scores)[max(0, int(0.99 * (len(if_scores) - 1)))], 4)
+           if if_scores else ""}
     for name, series in (("rules", rules_s), ("iforest", if_s), ("both", both_s)):
         j = judge(series, onset)
         res[f"{name}_fp"] = j["fp"]

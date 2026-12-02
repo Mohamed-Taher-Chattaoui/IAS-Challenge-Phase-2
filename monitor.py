@@ -277,11 +277,11 @@ READING_LABELS = (("rms_g", "vibration", "g"), ("temp_c", "temperature", "C"),
                   ("current_a", "current", "A"), ("rpm", "speed", "rpm"))
 
 
-def train_forest(csv_path, model_path):
+def train_forest(csv_path, model_path, sensitivity="balanced"):
     """Train the Isolation Forest from a recorded healthy baseline. Never raises."""
     try:
         import iforest
-        iforest.train([csv_path], model_path)
+        iforest.train([csv_path], model_path, sensitivity=sensitivity)
         return True
     except ImportError as exc:
         print(f"Isolation Forest skipped ({exc}). Install it with: pip install scikit-learn numpy")
@@ -409,6 +409,9 @@ def main():
     ap.add_argument("--out", default="runs", help="folder for CSV files and alerts.jsonl")
     ap.add_argument("--thresholds", default="thresholds.json", help="rule thresholds file")
     ap.add_argument("--model", default="model.joblib", help="Isolation Forest model file")
+    ap.add_argument("--sensitivity", choices=["conservative", "balanced", "aggressive"],
+                    default="balanced",
+                    help="forest sensitivity (default balanced; conservative keeps quiet at unseen load)")
     ap.add_argument("--rules-only", action="store_true", help="do not use the Isolation Forest")
     ap.add_argument("--central-url", default=None, help="also POST every alert as JSON to this URL")
     ap.add_argument("--n", type=int, default=3, help="consecutive abnormal samples to raise a state")
@@ -470,7 +473,7 @@ def main():
         print("\nRule thresholds:")
         calibrate(samples, rpm_samples, thr_path)
         print("\nIsolation Forest:")
-        ok = train_forest(baseline_log.data_path, model_path)
+        ok = train_forest(baseline_log.data_path, model_path, args.sensitivity)
         print("\nReady: " + ("run  python monitor.py  for COMBINED monitoring." if ok else
                               "rules-only monitoring (the forest could not be built)."))
         return

@@ -38,7 +38,7 @@ You can start with fewer sensors: enable only the ones you have wired (see step 
 
 ## 4. Configure and flash the node
 
-1. Open `smartpredict_esp32/smartpredict_esp32.ino`.
+1. Open `smartpredict_esp32.ino`.
 2. In the settings block at the top set the Wi-Fi name and password, the broker address (the central computer), `CHAIN_ID` and `MACHINE_NO`. **Every machine needs a different pair.**
 3. Set `ACCEL_TYPE` (1 = MPU6050, 2 = ADXL345), and set `USE_TEMP`, `USE_CURRENT` and `USE_SPEED` to 1 for each sensor that is wired.
 4. Upload, then open the serial monitor at 115200 baud.
@@ -70,7 +70,7 @@ python monitor.py
 
 The monitor prints the topic it listens to and where alerts go. When the first message of a machine arrives it prints a `[new machine]` block that says which thresholds and which mode it uses: **COMBINED** means rules plus Isolation Forest, **RULES ONLY** means no model was found for that machine. Then it prints one line per reading.
 
-Useful options: `--rules-only` (ignore the forest), `--central-url URL` (also post every alert as JSON), `--n` and `--m` (persistence), `--label` (name of the run). Run `python monitor.py --help` for all of them.
+Useful options: `--rules-only` (ignore the forest), `--central-url URL` (also post every alert as JSON), `--n` and `--m` (persistence), `--label` (name of the run), and `--sensitivity conservative|balanced|aggressive` (how close to the learned healthy envelope the forest must stay; `balanced` is the default). Run `python monitor.py --help` for all of them.
 
 ## 8. Read the alerts
 
